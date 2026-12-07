@@ -1,0 +1,10 @@
+[package]
+name = "kernel-user"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+description = "kernel userland runtime, init, shell and compositor"
+
+[dependencies]
+kernel-abi = { path = "../kernel-abi" }
