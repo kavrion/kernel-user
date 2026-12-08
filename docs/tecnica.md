@@ -1,13 +1,18 @@
 # kernel-user — documentación técnica
 
-**Versión:** 0.1 · **Estado:** esqueletos compilables y probados en host
+**Versión:** 0.2 · **Estado:** esqueletos compilables y probados en host, 23 tests
+
+Documentación relacionada: [`README.md`](../README.md) (API y estado),
+[`estructura.md`](estructura.md) (árbol y límites) y
+[`README.md` de docs](README.md) (índice).
 
 ## 1. Alcance
 
 `kernel-user` es el punto de partida del espacio de usuario de kernel. El crate es
 `#![no_std]` fuera de tests, usa `alloc` y solo depende de `kernel-abi`. El único
 `unsafe` está en `rt`, en los wrappers de la instrucción `syscall`; cada bloque
-lleva su comentario `// SAFETY:`.
+lleva su comentario `// SAFETY:` y el crate activa
+`#![deny(unsafe_op_in_unsafe_fn)]`.
 
 ## 2. Módulo `rt`
 
@@ -177,7 +182,8 @@ cargo test -p kernel-user
 cargo check -p kernel-user
 ```
 
-Cobertura:
+Cobertura actual: 23 tests de host (3 `rt`, 2 `io`, 5 `init`, 8 `sh`,
+5 `compositor`).
 
 - `syscall0..6` en host devuelven `-38`;
 - `write`, `read`, `yield_now`, `getpid`, `write_all` devuelven

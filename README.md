@@ -3,6 +3,10 @@
 Userland de kernel: runtime de syscalls, `init`, shell y esqueleto de compositor.
 Depende solo de `kernel-abi`, no usa crates externos y es `no_std` fuera de tests.
 
+Documentación: [`docs/README.md`](docs/README.md) (índice y estado),
+[`docs/tecnica.md`](docs/tecnica.md) (diseño y cobertura) y
+[`docs/estructura.md`](docs/estructura.md) (árbol y límites del repo).
+
 ## Propósito
 
 Reunir las piezas mínimas del espacio de usuario que el kernel lanzará en v1:
@@ -40,7 +44,8 @@ syscall, `STDOUT_FILENO`, ...). No contiene drivers ni lógica de kernel.
 
 ## Estado
 
-Compila y pasa tests de host:
+Compila y pasa 23 tests de host (3 `rt`, 2 `io`, 5 `init`, 8 `sh`,
+5 `compositor`):
 
 - stubs de syscall devuelven `-ENOSYS` y los wrappers lo convierten a
   `Errno::ENOSYS`;
