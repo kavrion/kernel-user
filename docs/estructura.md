@@ -11,7 +11,7 @@ el contrato de `kernel-abi`, no contiene drivers ni lógica de kernel y solo usa
 kernel-user/
 ├── Cargo.toml             # Crate no_std; depende de kernel-abi
 ├── README.md              # Propósito, API, estado y pruebas
-├── LICENSE                # GPL-3.0-or-later
+├── LICENSE                # Doble licencia GPL-3.0-or-later/comercial
 ├── NOTICE                 # Copyright y atribución
 ├── rust-toolchain.toml    # Toolchain 1.100.0 y targets del workspace
 ├── .gitignore             # Ignora target/
