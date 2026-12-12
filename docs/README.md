@@ -4,27 +4,34 @@
 syscalls, plan de `init`, tokenizador de shell y esqueleto de compositor. El
 crate es `no_std` fuera de tests, usa `alloc` y solo depende de `kernel-abi`.
 Este directorio es el portal de navegación; el contrato detallado vive en
-[`tecnica.md`](tecnica.md) y el árbol de archivos en
+[`tecnica.md`](tecnica.md) (índice) y sus páginas, y el árbol de archivos en
 [`estructura.md`](estructura.md).
 
 ## 1. Qué hay en docs/ y cómo usarla
 
 `docs/` no contiene código ni pruebas: contiene el índice, el contrato técnico y
 las reglas de estructura. La documentación de uso (interfaces, estado y
-comandos) está en el [`README.md`](../README.md) del repo.
+comandos) está en [`interfaces.md`](interfaces.md), [`estado-y-roadmap.md`](estado-y-roadmap.md) y [`build-y-testing.md`](build-y-testing.md).
 
 | Documento | Responde a | Cuándo abrirlo |
 |---|---|---|
-| [`../README.md`](../README.md) | Qué es el crate, API pública, estado y cómo probar. | Primera lectura y consulta rápida de interfaces. |
+| [`../README.md`](../README.md) | Índice del repositorio | Enlaces a las páginas de `docs/` |
 | [`README.md`](README.md) | Este portal: estado de integración, mapa de módulos y tareas. | Para orientarse antes de tocar código. |
-| [`tecnica.md`](tecnica.md) | Contrato de `rt`, `io`, `init`, `sh` y `compositor`; errores y cobertura. | Antes de cambiar una API o una validación. |
+| [`proposito-y-capa.md`](proposito-y-capa.md) | Qué es el crate, capa, dependencias y workspace. | Primera lectura. |
+| [`interfaces.md`](interfaces.md) | API pública por módulo (`rt`, `io`, `init`, `sh`, `compositor`). | Para consultar firmas y entry points. |
+| [`estado-y-roadmap.md`](estado-y-roadmap.md) | Estado, tests, límites y próximos pasos. | Para revisar cobertura y deuda. |
+| [`build-y-testing.md`](build-y-testing.md) | Comandos de test, check y comprobación bare-metal. | Antes de validar un cambio. |
+| [`licencia.md`](licencia.md) | Licencia doble y archivos de licencia. | Para distribución. |
+| [`tecnica.md`](tecnica.md) | Índice de las páginas técnicas y regla de lectura. | Para localizar el contrato por módulo. |
+| [`tecnica/01-runtime-syscalls.md`](tecnica/01-runtime-syscalls.md), [`02-shell.md`](tecnica/02-shell.md), [`03-compositor.md`](tecnica/03-compositor.md), [`04-errores-tests-estado.md`](tecnica/04-errores-tests-estado.md) | Contrato de `rt`, `io`, `init`, `sh` y `compositor`; errores, pruebas y estado. | Antes de cambiar una API o una validación. |
 | [`estructura.md`](estructura.md) | Árbol, responsabilidad de cada archivo, dónde añadir código/tests y qué no debe entrar. | Antes de crear un módulo, un wrapper o un backend. |
 
 Orden recomendado:
 
 1. Lee el README raíz para la visión de conjunto.
 2. Usa este índice para localizar el módulo y el estado real.
-3. Consulta `tecnica.md` para el contrato y `estructura.md` para el encaje.
+3. Consulta `tecnica.md` (índice) y la página del módulo para el contrato, y
+   `estructura.md` para el encaje.
 4. Ejecuta los tests de host antes y después del cambio.
 
 ## 2. Estado de integración
@@ -92,7 +99,7 @@ Reglas:
   debe conocer la implementación del kernel.
 - Si una constante ya existe en `kernel-abi`, úsala; no la reinventes.
 - Un wrapper nuevo se añade en `rt`, con su test de host y su entrada en la
-  tabla de interfaces del README.
+  tabla de interfaces de [`interfaces.md`](interfaces.md).
 - En host, los wrappers deben devolver `Errno::ENOSYS` o un error equivalente
   para que los tests no necesiten un kernel real.
 
@@ -125,13 +132,13 @@ Límites actuales del crate:
 
 | Quiero... | Empieza por | Archivo | Comando de comprobación |
 |---|---|---|---|
-| Entender la API pública | README raíz y `tecnica.md` §2-§6. | `src/lib.rs` | `cargo test -p kernel-user` |
-| Añadir un wrapper de syscall | `tecnica.md` §2 y `estructura.md` §3. | `src/rt.rs` | `cargo test -p kernel-user` y `cargo check -p kernel-user --target x86_64-unknown-none` |
-| Cambiar el plan de `init` | `tecnica.md` §4 y `estructura.md` §3. | `src/init.rs` | `cargo test -p kernel-user` |
-| Ampliar el tokenizador o un builtin | `tecnica.md` §5 y `estructura.md` §3. | `src/sh.rs` | `cargo test -p kernel-user` |
-| Tocar el bucle del compositor | `tecnica.md` §6 y `estructura.md` §3. | `src/compositor.rs` | `cargo test -p kernel-user` |
+| Entender la API pública | [`interfaces.md`](interfaces.md) y [`tecnica.md`](tecnica.md) (índice). | `src/lib.rs` | `cargo test -p kernel-user` |
+| Añadir un wrapper de syscall | [`tecnica/01-runtime-syscalls.md`](tecnica/01-runtime-syscalls.md) §2 y `estructura.md` §3. | `src/rt.rs` | `cargo test -p kernel-user` y `cargo check -p kernel-user --target x86_64-unknown-none` |
+| Cambiar el plan de `init` | [`tecnica/01-runtime-syscalls.md`](tecnica/01-runtime-syscalls.md) §4 y `estructura.md` §3. | `src/init.rs` | `cargo test -p kernel-user` |
+| Ampliar el tokenizador o un builtin | [`tecnica/02-shell.md`](tecnica/02-shell.md) §5 y `estructura.md` §3. | `src/sh.rs` | `cargo test -p kernel-user` |
+| Tocar el bucle del compositor | [`tecnica/03-compositor.md`](tecnica/03-compositor.md) §6 y `estructura.md` §3. | `src/compositor.rs` | `cargo test -p kernel-user` |
 | Implementar un backend real | `estructura.md` §3 (backend de compositor). | Módulo nuevo que implemente `Backend`. | `cargo check -p kernel-user` |
-| Comprobar el camino con `asm!` | README raíz, sección «Cómo probar». | `src/rt.rs` | `cargo check -p kernel-user --target x86_64-unknown-none` |
+| Comprobar el camino con `asm!` | [`build-y-testing.md`](build-y-testing.md), sección «Cómo probar». | `src/rt.rs` | `cargo check -p kernel-user --target x86_64-unknown-none` |
 | Integrar el crate en el arranque | Este documento §5. | `init.rs` y el cargador del kernel. | `cargo xtask image` desde el workspace |
 | Añadir una prueba e2e | `kernel-tests` (fuera de este repo). | Fixture y smoke del sistema. | Ver la documentación de `kernel-tests`. |
 
@@ -195,8 +202,8 @@ solo consumirá la ABI cuando se integre.
 
 | Documento | Uso |
 |---|---|
-| [`../README.md`](../README.md) | Interfaces, estado y comandos de uso. |
-| [`tecnica.md`](tecnica.md) | Contrato de módulos, validaciones y cobertura. |
+| [`../README.md`](../README.md) | Índice del repositorio y enlaces a las páginas. |
+| [`tecnica.md`](tecnica.md) | Índice de las páginas de contrato, validaciones y cobertura. |
 | [`estructura.md`](estructura.md) | Árbol, límites y guía para añadir código. |
 | [`../src/rt.rs`](../src/rt.rs) | Implementación de la ABI de syscalls. |
 | [`../src/init.rs`](../src/init.rs) | Plan y entrada de PID 1. |
@@ -209,6 +216,6 @@ Mantenimiento de este índice:
   cambie el número de tests.
 - Añade una fila al inventario si aparece un documento nuevo en `docs/`.
 - Mantén los enlaces relativos y comprueba que los archivos existen.
-- No dupliques en este README el contrato de `tecnica.md` ni el árbol de
-  `estructura.md`; enlaza a la sección correspondiente.
+- No dupliques en este README el contrato de las páginas de `tecnica/` ni el
+  árbol de `estructura.md`; enlaza a la sección correspondiente.
 - No incluyas rutas locales, artefactos generados ni credenciales.

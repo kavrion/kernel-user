@@ -10,14 +10,19 @@ el contrato de `kernel-abi`, no contiene drivers ni lógica de kernel y solo usa
 ```text
 kernel-user/
 ├── Cargo.toml             # Crate no_std; depende de kernel-abi
-├── README.md              # Propósito, API, estado y pruebas
+├── README.md              # índice del repo y enlaces a docs/
 ├── LICENSE                # Doble licencia GPL-3.0-or-later/comercial
 ├── NOTICE                 # Copyright y atribución
 ├── rust-toolchain.toml    # Toolchain 1.100.0 y targets del workspace
 ├── .gitignore             # Ignora target/
 ├── docs/
 │   ├── README.md          # Índice y punto de entrada
-│   ├── tecnica.md         # Contrato de rt/io/init/sh/compositor
+│   ├── tecnica.md         # Índice de las páginas técnicas
+│   ├── tecnica/           # Contrato por tema: runtime, shell, compositor, estado
+│   │   ├── 01-runtime-syscalls.md
+│   │   ├── 02-shell.md
+│   │   ├── 03-compositor.md
+│   │   └── 04-errores-tests-estado.md
 │   └── estructura.md      # Este documento
 └── src/
     ├── lib.rs             # Atributos del crate y declaración de módulos
@@ -42,7 +47,8 @@ Todos los módulos están por debajo del límite blando de 600 líneas
 | `src/sh.rs` | `tokenize` con comillas/escapes/comentarios, `TokenizeError`, `Builtin`, `detect_builtin` y `Command::parse`. No expande variables, globs ni operadores. |
 | `src/compositor.rs` | `Pixel`, `Rect`, `CompositorConfig`, `CompositorError`, `CompositorEvent`, trait `Backend` y `event_loop` con damage tracking. No dibuja ni hace page flip. |
 | `README.md` | Documento de uso: interfaces, capa, estado y próximos pasos. |
-| `docs/tecnica.md` | Contrato detallado de cada módulo, validaciones, errores y cobertura. |
+| `docs/tecnica.md` | Índice de las páginas técnicas por módulo y regla de lectura. |
+| `docs/tecnica/*.md` | Contrato detallado de `rt`, `io`, `init`, `sh` y `compositor`; validaciones, errores, pruebas y estado. |
 | `Cargo.toml` | Dependencia de `kernel-abi`; sin crates externos. |
 
 ## 3. Dónde añadir código nuevo
@@ -56,7 +62,8 @@ Todos los módulos están por debajo del límite blando de 600 líneas
 3. En host, el wrapper debe devolver `Errno::ENOSYS` o un error equivalente para
    que los tests no necesiten kernel.
 4. Añade tests de host en `#[cfg(test)] mod tests` de `rt.rs`.
-5. Actualiza la tabla de interfaces del README y `docs/tecnica.md`.
+5. Actualiza la tabla de interfaces del README y la página correspondiente de
+   `docs/tecnica/`.
 
 ### Un módulo de runtime nuevo
 
@@ -68,8 +75,8 @@ Todos los módulos están por debajo del límite blando de 600 líneas
 4. Si supera 600 líneas, divide en `src/<dominio>/mod.rs` más submódulos por
    responsabilidad (`table.rs`, `sched.rs`, `fs.rs`, `user.rs`, `tests.rs`...).
    `mod.rs` solo declara, re-exporta y dispatcha.
-5. Documenta la API con `///` en inglés y actualiza README/`tecnica.md` en
-   español.
+5. Documenta la API con `///` en inglés y actualiza README y la página de
+   `docs/tecnica/` en español.
 
 ### Un paso nuevo de `init`
 
@@ -78,7 +85,7 @@ Todos los módulos están por debajo del límite blando de 600 líneas
   solo se implementan cuando exista el wrapper y el soporte del kernel; no los
   simules ni mientas sobre su efecto.
 - Añade tests de validación (hostname inválido, shell relativo, mount
-  duplicado, target no absoluto) y actualiza `docs/tecnica.md`.
+  duplicado, target no absoluto) y actualiza la página de `docs/tecnica/`.
 
 ### Un builtin, token o comando de shell
 
