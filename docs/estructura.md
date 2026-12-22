@@ -17,6 +17,11 @@ kernel-user/
 ├── .gitignore             # Ignora target/
 ├── docs/
 │   ├── README.md          # Índice y punto de entrada
+│   ├── proposito-y-capa.md # Propósito, capa y dependencias
+│   ├── interfaces.md      # API pública por módulo
+│   ├── estado-y-roadmap.md # Estado, cobertura y próximos pasos
+│   ├── build-y-testing.md # Comandos de build, tests y check bare-metal
+│   ├── licencia.md        # Licencia doble y referencias
 │   ├── tecnica.md         # Índice de las páginas técnicas
 │   ├── tecnica/           # Contrato por tema: runtime, shell, compositor, estado
 │   │   ├── 01-runtime-syscalls.md
